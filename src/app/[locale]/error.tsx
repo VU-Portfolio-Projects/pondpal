@@ -30,7 +30,7 @@ export default function ErrorPage({ error, retry }: { error: Error & { digest?: 
             // A full page load on purpose: it starts the app again from the
             // saved copy instead of the state that just failed.
             // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-            window.location.assign(`/${document.documentElement.lang || "te"}/ponds`);
+            window.location.assign(`/${document.documentElement.lang || "en"}/ponds`);
           }}
         >
           {t("ponds")}

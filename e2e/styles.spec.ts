@@ -7,7 +7,7 @@ import { expect, test } from "@playwright/test";
  */
 test("the production build is styled", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto("/te");
+  await page.goto("/en");
   const h1 = page.getByRole("heading", { level: 1 });
   await expect(h1).toBeVisible();
   // text-[clamp(32px,7vw,54px)] is 54px at this width; unstyled it would be 32px.
@@ -20,10 +20,10 @@ test("the production build is styled", async ({ page }) => {
  * the host adds (a badge, a toolbar) may sit on top of it.
  */
 test("nothing covers the sticky Save button at 360px", async ({ page }) => {
-  await page.goto("/te");
+  await page.goto("/en");
   await page.getByTestId("demo-technician").click();
-  await page.waitForURL("**/te/ponds");
-  await page.goto("/te/ponds/pond-3/log");
+  await page.waitForURL("**/en/ponds");
+  await page.goto("/en/ponds/pond-3/log");
   const save = page.locator('[data-testid="save-reading"]:visible');
   await expect(save).toBeVisible();
   // Give anything injected after load a moment to appear.

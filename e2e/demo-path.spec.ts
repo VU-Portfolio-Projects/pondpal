@@ -6,7 +6,7 @@ import { expect, test, type Page } from "@playwright/test";
  */
 const seen = (page: Page, testId: string) => page.locator(`[data-testid="${testId}"]:visible`);
 
-async function signIn(page: Page, role: "technician" | "owner", locale = "te") {
+async function signIn(page: Page, role: "technician" | "owner", locale = "en") {
   await page.goto(`/${locale}`);
   await page.getByTestId(`demo-${role}`).click();
   await page.waitForURL(`**/${locale}/ponds`);
@@ -41,7 +41,7 @@ test("60-second demo: log offline, see 1 waiting, reconnect, all synced, point o
     await expect(seen(page, `pond-card-${id}`)).toBeVisible();
   }
   await expect(seen(page, "pond-card-pond-3").getByTestId("pond-alert")).toBeVisible();
-  await waitForOfflineReady(page, "/te/ponds/pond-3/log");
+  await waitForOfflineReady(page, "/en/ponds/pond-3/log");
 
   // 2. Airplane mode.
   await context.setOffline(true);
@@ -77,7 +77,7 @@ test("60-second demo: log offline, see 1 waiting, reconnect, all synced, point o
 
   // 5. Open the trend: the new point is the latest one, under the limit line,
   //    and the alert is shown.
-  await page.goto("/te/ponds/pond-3");
+  await page.goto("/en/ponds/pond-3");
   await expect(seen(page, "chart-do")).toBeVisible();
   await expect(seen(page, "chart-do-limit")).toBeVisible();
   await expect(seen(page, "chart-do-band")).toBeVisible();
@@ -89,7 +89,7 @@ test("60-second demo: log offline, see 1 waiting, reconnect, all synced, point o
   await expect(seen(page, "latest-value")).toHaveText(logged.toFixed(1));
 
   // The server has it too: the owner overview is rendered from the database.
-  await page.goto("/te/ponds");
+  await page.goto("/en/ponds");
   await expect(seen(page, "pond-card-pond-3")).toContainText(logged.toFixed(1));
 
   expect(errors).toEqual([]);
@@ -130,7 +130,7 @@ test("/api/sync needs a session", async ({ request }) => {
 
 test("signing out with unsent entries warns first", async ({ page, context }) => {
   await signIn(page, "technician");
-  await waitForOfflineReady(page, "/te/ponds/pond-2/log");
+  await waitForOfflineReady(page, "/en/ponds/pond-2/log");
   await context.setOffline(true);
   await seen(page, "log-pond-2").click();
   await seen(page, "mode-feed").click();
@@ -176,8 +176,8 @@ test("owner sees limits as their own settings; English works; unknown pages get 
 });
 
 test("signed-out visitors are sent to the start page", async ({ page }) => {
-  await page.goto("/te/ponds");
-  await page.waitForURL("**/te?signin=1");
+  await page.goto("/en/ponds");
+  await page.waitForURL("**/en?signin=1");
   await expect(page.getByTestId("demo-technician")).toBeVisible();
 });
 
@@ -187,10 +187,10 @@ test("the demo farm can be started over, which also cleans up after these tests"
   await expect
     .poll(
       async () => {
-        await page.goto("/te/ponds");
+        await page.goto("/en/ponds");
         await seen(page, "menu-button").click();
         await seen(page, "restart-demo").click();
-        await page.waitForURL("**/te/ponds");
+        await page.waitForURL("**/en/ponds");
         await expect(seen(page, "pond-card-pond-3")).toBeVisible();
         return seen(page, "pond-card-pond-3").getByTestId("pond-alert").textContent();
       },

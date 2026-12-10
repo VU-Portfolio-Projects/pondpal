@@ -1,6 +1,6 @@
 import type { Formats } from "next-intl";
 
-/** Shared number and date formats. `te` resolves to te-IN: Telugu month and
+/** Shared number and date formats. In Telugu, `te` resolves to te-IN: Telugu month and
  * day names, Indian digit grouping (1,24,000), everyday Latin digits. */
 export const formats = {
   dateTime: {

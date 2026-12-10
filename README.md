@@ -1,6 +1,6 @@
 # PondPal
 
-A shrimp pond log for technicians and farm owners around Nellore: readings and feed are saved on the phone with no signal, synced when the network returns, and charted against the limits the farm set. Telugu first.
+A shrimp pond log for technicians and farm owners around Nellore: readings and feed are saved on the phone with no signal, synced when the network returns, and charted against the limits the farm set. English by default, Telugu available.
 
 **Live demo:** https://pondpal-farm.vercel.app
 
@@ -24,7 +24,7 @@ Nellore is one of Andhra Pradesh's main shrimp belts. Technicians write dissolve
 
 PondPal is built around that moment at the bund: wet hands, bright sun, no signal, twenty seconds.
 
-- **Pond technician** logs a reading with big plus and minus buttons, in Telugu, and never waits for the network.
+- **Pond technician** logs a reading with big plus and minus buttons, in English or Telugu, and never waits for the network.
 - **Farm owner** sees every pond's day of culture, feed total, estimated FCR and alerts from town.
 
 ## Key decisions and why
@@ -53,7 +53,7 @@ PondPal is built around that moment at the bund: wet hands, bright sun, no signa
 
 | Route | What it does |
 |---|---|
-| `/[locale]` | Start page with the one-click demo. `te` is the default language, `en` the other. |
+| `/[locale]` | Start page with the one-click demo. `en` is the default language, `te` the other. |
 | `/[locale]/ponds` | Owner overview. Server Components; each pond card awaits its own query inside its own `<Suspense>`, so cards stream in one by one. Feed totals, estimated FCR, alerts. |
 | `/[locale]/ponds/[id]` | Trends and history. The server sends a static frame; charts, alerts and history are drawn on the phone from IndexedDB. Limits editor and harvest for the owner. |
 | `/[locale]/ponds/[id]/log` | Entry form for water readings and feed. Writes to IndexedDB first. |
@@ -98,8 +98,8 @@ limits    (pond_id, metric, min, max, updated_at, updated_by)
 - **Out of range turns red before saving**, with an icon and the words "Below your limit of 4.0", not colour alone.
 - **The sync chip is on every farm screen**: Saved on phone with the count waiting, Syncing, All synced. Each state has its own icon.
 - **Sign-out warns about unsent entries** and offers to send them first, because signing out clears the phone.
-- **Sunlight theme.** Pure white, near-black ink, 2px solid lines, weights of 700 and 800, and every text colour at 7:1 or better. Atkinson Hyperlegible for Latin and digits, Noto Sans Telugu for Telugu. Dark mode is designed separately for the pre-dawn check.
-- **Telugu first, English underneath** on the form labels. Numbers use Indian grouping (2,40,000) and dates use Telugu month names. All Telugu text lives in `messages/te.json`.
+- **Sunlight theme.** Pure white, near-black ink, 2px solid lines, weights of 700 and 800, and every text colour at 7:1 or better. Atkinson Hyperlegible for Latin and digits; Noto Sans Telugu is loaded only on Telugu pages. Dark mode is designed separately for the pre-dawn check.
+- **English by default, Telugu available** from the start page and the menu. Each language shows only itself. The choice is remembered in a cookie, so `/` and the installed app open in the language last used. In Telugu, numbers use Indian grouping (2,40,000) and dates use Telugu month names. All Telugu text lives in `messages/te.json`.
 - **Offline is a designed state everywhere**: the overview says which copy it is showing and from when; owner-only actions that need the server say "Needs signal" instead of failing.
 - **Charts** can be explored by touch or with the arrow keys, and the history table below carries the same numbers.
 - Works at 360px wide with no sideways scroll, respects reduced motion, has custom 404 and error pages, and is installable (manifest, icons, maskable icon).

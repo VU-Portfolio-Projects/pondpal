@@ -28,11 +28,19 @@ const nextConfig: NextConfig = {
     // under [locale], so there is no layout to fall back on).
     globalNotFound: true,
   },
-  // No proxy.ts on purpose: the Netlify adapter could not package a Node
-  // proxy from the webpack build on Windows. The one redirect the app needs is
-  // static, and the session is checked where the data is read.
+  // No proxy.ts: the session is checked where the data is read, and the one
+  // redirect the app needs is static. English is the default; a visitor who
+  // last used Telugu (LOCALE_COOKIE, written by LocaleMemory) goes to /te.
   async redirects() {
-    return [{ source: "/", destination: "/te", permanent: false }];
+    return [
+      {
+        source: "/",
+        has: [{ type: "cookie", key: "NEXT_LOCALE", value: "te" }],
+        destination: "/te",
+        permanent: false,
+      },
+      { source: "/", destination: "/en", permanent: false },
+    ];
   },
   async headers() {
     return [

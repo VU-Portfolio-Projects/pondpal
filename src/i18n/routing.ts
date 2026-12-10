@@ -1,8 +1,8 @@
 import { defineRouting } from "next-intl/routing";
 
 export const routing = defineRouting({
-  locales: ["te", "en"],
-  defaultLocale: "te",
+  locales: ["en", "te"],
+  defaultLocale: "en",
   localePrefix: "always",
 });
 

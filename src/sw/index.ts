@@ -1,7 +1,7 @@
 /// <reference lib="webworker" />
 import type { PrecacheEntry, SerwistGlobalConfig } from "serwist";
 import { CacheFirst, ExpirationPlugin, Serwist, StaleWhileRevalidate } from "serwist";
-import { PAGE_CACHE, SYNC_TAG } from "@/lib/offline/constants";
+import { LOCALE_MARKER, PAGE_CACHE, SYNC_TAG } from "@/lib/offline/constants";
 import { flushOutbox } from "@/lib/offline/flush";
 import en from "../../messages/en.json";
 import te from "../../messages/te.json";
@@ -25,6 +25,28 @@ const NETWORK_TIMEOUT_MS = 4000;
 async function handleNavigation(request: Request): Promise<Response> {
   const url = new URL(request.url);
   const cache = await caches.open(PAGE_CACHE);
+
+  // "/" is a redirect to the visitor's language (the installed app starts
+  // here). Online, the server decides from the language cookie; offline, send
+  // the phone to the saved pond list in the language of the saved pages.
+  if (url.pathname === "/") {
+    const savedRoot = async () => {
+      const marker = await cache.match(LOCALE_MARKER);
+      const locale = marker ? await marker.text() : "en";
+      const target = `/${locale === "te" ? "te" : "en"}/ponds`;
+      return (await cache.match(target, { ignoreVary: true })) ? Response.redirect(new URL(target, url), 302) : undefined;
+    };
+    if (!self.navigator.onLine) {
+      const saved = await savedRoot();
+      if (saved) return saved;
+    }
+    try {
+      return await fetch(request);
+    } catch {
+      const saved = await savedRoot();
+      if (saved) return saved;
+    }
+  }
   const cached = await cache.match(url.pathname, { ignoreVary: true });
 
   // The phone itself says there is no connection: answer from the saved copy
@@ -52,7 +74,7 @@ async function handleNavigation(request: Request): Promise<Response> {
     return cached;
   } catch {
     if (cached) return cached;
-    const locale = url.pathname.split("/")[1] === "en" ? "en" : "te";
+    const locale = url.pathname.split("/")[1] === "te" ? "te" : "en";
     const fallback = await cache.match(`/${locale}/offline`, { ignoreVary: true });
     if (fallback) return fallback;
     const words = locale === "en" ? en.offlinePage : te.offlinePage;

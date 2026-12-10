@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { Suspense } from "react";
 import { routing } from "@/i18n/routing";
 import { useExtras } from "./extras";
+import { LOCALE_COOKIE } from "./locale-memory";
 
 function Links({ variant }: { variant: "buttons" | "segment" }) {
   const locale = useLocale();
@@ -25,6 +26,9 @@ function Links({ variant }: { variant: "buttons" | "segment" }) {
           className={variant === "segment" ? "seg-btn grid place-items-center no-underline" : "btn btn-small"}
           style={l === locale ? { background: "var(--ink)", color: "var(--bg)" } : undefined}
           data-testid={`lang-${l}`}
+          onClick={() => {
+            document.cookie = `${LOCALE_COOKIE}=${l}; path=/; max-age=31536000; samesite=lax`;
+          }}
         >
           {languageNames[l] ?? l}
         </Link>
@@ -33,7 +37,10 @@ function Links({ variant }: { variant: "buttons" | "segment" }) {
   );
 }
 
-/** Telugu or English, per user. The choice is the URL, so it survives a reload. */
+/**
+ * English or Telugu, per visitor. The choice is the URL, so it survives a
+ * reload, and a cookie, so "/" opens in it next time.
+ */
 export function LanguageSwitch({ variant = "buttons" }: { variant?: "buttons" | "segment" }) {
   const t = useTranslations("menu");
   return (

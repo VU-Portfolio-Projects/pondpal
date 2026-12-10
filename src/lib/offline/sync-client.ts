@@ -1,6 +1,6 @@
 "use client";
 
-import { PAGE_CACHE, SYNC_TAG } from "./constants";
+import { LOCALE_MARKER, PAGE_CACHE, SYNC_TAG } from "./constants";
 import { localDb } from "./db";
 import { flushOutbox, type FlushFailure, type FlushResult } from "./flush";
 
@@ -115,6 +115,7 @@ async function warm(locale: string): Promise<void> {
     ...ponds.flatMap((p) => [`/${locale}/ponds/${p.id}`, `/${locale}/ponds/${p.id}/log`]),
   ];
   const cache = await caches.open(PAGE_CACHE);
+  await cache.put(LOCALE_MARKER, new Response(locale, { headers: { "Content-Type": "text/plain" } }));
   for (const path of paths) {
     try {
       if (await cache.match(path, { ignoreVary: true })) continue;

@@ -24,7 +24,7 @@ for (const size of SIZES) {
     });
 
     test(`opens anchored and inside the viewport`, async ({ page }, info) => {
-      const locale = size.width === 1280 ? "en" : "te";
+      const locale = size.width === 1920 ? "te" : "en";
       await page.goto(`/${locale}`);
       await page.getByTestId("demo-technician").click();
       await page.waitForURL(`**/${locale}/ponds`);

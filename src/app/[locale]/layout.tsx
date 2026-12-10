@@ -6,6 +6,7 @@ import { locale as rootLocale } from "next/root-params";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations } from "next-intl/server";
 import { ExtrasProvider } from "@/components/extras";
+import { LocaleMemory } from "@/components/locale-memory";
 import { ServiceWorkerRegister } from "@/components/sw-register";
 import { formats } from "@/i18n/formats";
 import { routing } from "@/i18n/routing";
@@ -14,7 +15,9 @@ import en from "../../../messages/en.json";
 import te from "../../../messages/te.json";
 
 // Atkinson Hyperlegible was drawn for low vision: letters and digits that stay
-// apart in glare (1 l I, 0 O, 3 8). Noto Sans Telugu carries the Telugu text.
+// apart in glare (1 l I, 0 O, 3 8). Noto Sans Telugu carries the Telugu text,
+// and only Telugu pages use it: not preloaded, and its CSS variable is set
+// only under /te, so English pages never download it.
 const latin = Atkinson_Hyperlegible_Next({
   subsets: ["latin"],
   variable: "--font-latin",
@@ -24,6 +27,7 @@ const telugu = Noto_Sans_Telugu({
   subsets: ["telugu"],
   variable: "--font-telugu",
   display: "swap",
+  preload: false,
 });
 
 export function generateStaticParams() {
@@ -64,24 +68,11 @@ export default async function RootLayout({ children }: LayoutProps<"/[locale]">)
   const messages = await getMessages();
 
   return (
-    <html lang={locale} className={`${latin.variable} ${telugu.variable}`}>
+    <html lang={locale} className={locale === "te" ? `${latin.variable} ${telugu.variable}` : latin.variable}>
       <body>
         <NextIntlClientProvider locale={locale} messages={messages} formats={formats} timeZone={FARM_TIME_ZONE}>
-          <ExtrasProvider
-            value={{
-              languageNames: { te: te.language.self, en: en.language.self },
-              englishMetricNames:
-                locale === "te"
-                  ? {
-                      do: en.metrics.do.name,
-                      ph: en.metrics.ph.name,
-                      salinity: en.metrics.salinity.name,
-                      temp: en.metrics.temp.name,
-                      ammonia: en.metrics.ammonia.name,
-                    }
-                  : null,
-            }}
-          >
+          <ExtrasProvider value={{ languageNames: { te: te.language.self, en: en.language.self } }}>
+            <LocaleMemory locale={locale} />
             <ServiceWorkerRegister />
             {children}
           </ExtrasProvider>
