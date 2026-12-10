@@ -14,7 +14,7 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     "public/sw.js",
     "public/swe-worker*",
-    ".netlify/**",
+    ".vercel/**",
     "playwright-report/**",
     "test-results/**",
   ]),

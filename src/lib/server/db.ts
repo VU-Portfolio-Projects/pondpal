@@ -1,15 +1,15 @@
-import { getDatabase } from "@netlify/database";
-import { drizzle as drizzleNeon } from "drizzle-orm/neon-serverless";
-import { drizzle as drizzlePg } from "drizzle-orm/node-postgres";
+import { attachDatabasePool } from "@vercel/functions";
+import { drizzle } from "drizzle-orm/node-postgres";
+import { Pool } from "pg";
 import * as schema from "../../../db/schema";
+import { databaseUrl } from "../env";
 
 function connect() {
-  // Netlify sets NETLIFY_DB_URL and picks the driver: plain `pg` on a server
-  // (local dev), Neon's serverless driver inside functions.
-  const connection = getDatabase();
-  return connection.driver === "serverless"
-    ? drizzleNeon({ client: connection.pool, schema })
-    : drizzlePg({ client: connection.pool, schema });
+  // One small pool per function instance. On Vercel, attachDatabasePool lets
+  // Fluid Compute close idle connections before an instance is suspended.
+  const pool = new Pool({ connectionString: databaseUrl(), max: 5, idleTimeoutMillis: 10_000 });
+  attachDatabasePool(pool);
+  return drizzle({ client: pool, schema });
 }
 
 export type Db = ReturnType<typeof connect>;

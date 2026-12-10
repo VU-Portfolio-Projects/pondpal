@@ -626,15 +626,6 @@ h3 {
   margin-top: 16px;
 }
 
-/* Netlify's free plan adds a "Powered by Netlify" badge fixed to the bottom
-   right corner. When it is there, lift the Save button clear of it. */
-body:has(#nl-badge-frame) .savebar {
-  padding-bottom: calc(68px + env(safe-area-inset-bottom));
-}
-body:has(#nl-badge-frame) main {
-  padding-bottom: 72px;
-}
-
 /* ---------- charts ---------- */
 .chart {
   display: block;

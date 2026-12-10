@@ -18,5 +18,5 @@ jobs:
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
-      # The Playwright demo path needs the Netlify Database, so it runs locally
+      # The Playwright demo path needs Postgres, so it runs locally
       # (`pnpm check`) and against the live site (`PW_BASE_URL=... pnpm test:e2e`).
