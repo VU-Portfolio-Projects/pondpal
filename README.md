@@ -2,7 +2,7 @@
 
 A shrimp pond log for technicians and farm owners around Nellore: readings and feed are saved on the phone with no signal, synced when the network returns, and charted against the limits the farm set. Telugu first.
 
-**Live demo:** https://pondpal.netlify.app
+**Live demo:** on Vercel, link added with the first production deploy.
 
 No signup and no password. On the start page press **Try the demo** and enter as the pond technician (Ravi) or the farm owner (Srinivasa Rao). The demo farm has 4 ponds and 60 days of readings, and is rebuilt every night.
 
@@ -45,7 +45,7 @@ PondPal is built around that moment at the bund: wet hands, bright sun, no signa
 
 **A real service worker, built with Serwist.** The production build uses webpack (`next build --webpack`), which is what Serwist's Next plugin needs. The worker (`src/sw/index.ts`) precaches the build's static files, answers page requests network-first with a 4-second fallback to the saved copy, and never caches `/api`. After each sync the app saves the pond list, every pond page and every log form into the page cache, so a cold start in airplane mode works even for a pond that was never opened.
 
-**Netlify Database (Postgres) with Drizzle.** One database attached to the site, migrations applied on deploy, no separate account. Sign-in is a signed, http-only cookie (HMAC-SHA256 with Web Crypto), checked where data is read: the overview's Server Component, every Server Action and `/api/sync`. There is no `proxy.ts`: the pond pages are static frames with no farm data in them, so there is nothing for a proxy to guard.
+**Neon Postgres on Vercel, with Drizzle.** One Neon database per project, added through the Vercel Marketplace; the app connects with `pg` and one small pool per function instance (`src/lib/server/db.ts`). Migrations live in `drizzle/` and are applied with `pnpm db:migrate` before a deploy, never from the build. Sign-in is a signed, http-only cookie (HMAC-SHA256 with Web Crypto), checked where data is read: the overview's Server Component, every Server Action and `/api/sync`. There is no `proxy.ts`: the pond pages are static frames with no farm data in them, so there is nothing for a proxy to guard.
 
 **Hand-written SVG charts.** A trend chart here is one line, a shaded band and a dashed limit. A chart library would be heavier than the feature, and harder to make keyboard-reachable and exact about the band.
 
@@ -59,7 +59,7 @@ PondPal is built around that moment at the bund: wet hands, bright sun, no signa
 | `/[locale]/ponds/[id]/log` | Entry form for water readings and feed. Writes to IndexedDB first. |
 | `/api/sync` | Route handler. Zod-validated batch in, idempotent by `client_id`, changes since the cursor out. |
 | `src/sw/index.ts` | Service worker (Serwist): app shell and page cache, Background Sync. |
-| `netlify/functions/reset-demo.mts` | Scheduled function, nightly: rebuilds the demo farm. |
+| `/api/reset-demo` | Private function on a Vercel static schedule (`vercel.json`, 00:05 Asia/Kolkata): rebuilds the demo farm nightly. Only the scheduler can call it. The same reset also runs on the first demo sign-in of the day and from the menu. |
 
 ```
  Log form ──save──▶ IndexedDB (Dexie)
@@ -115,30 +115,41 @@ limits    (pond_id, metric, min, max, updated_at, updated_by)
 
 ## Run locally
 
-Needs Node 20 or newer, pnpm, and the Netlify CLI (`npm i -g netlify-cli`), logged in and linked to a site with Netlify Database.
+Needs Node 20 or newer, pnpm, and a Postgres database (Docker is simplest).
 
 ```bash
 pnpm install
-echo "SESSION_SECRET=$(node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))")" > .env.local
+docker run -d --name pondpal-pg -e POSTGRES_PASSWORD=local -e POSTGRES_DB=pondpal -p 127.0.0.1:5443:5432 postgres:17
 
-netlify database migrations apply     # local Postgres, managed by the CLI
-netlify dev                           # http://localhost:8888, no service worker in dev
+# Both files are git-ignored. Next.js reads them ahead of .env.local, so local runs never touch production.
+echo "DATABASE_URL=postgres://postgres:local@127.0.0.1:5443/pondpal" > .env.development.local
+cp .env.development.local .env.production.local
+echo "SESSION_SECRET=$(node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))")" >> .env.production.local
+
+DATABASE_URL=postgres://postgres:local@127.0.0.1:5443/pondpal pnpm db:migrate
+pnpm dev            # http://localhost:3000, no service worker in dev; the demo farm is built on first sign-in
 ```
 
-The service worker exists only in a production build:
+The service worker exists only in a production build (`next build --webpack`, which Serwist's Next plugin needs):
 
 ```bash
 pnpm build
-netlify dev --framework "#custom" --command "pnpm exec next start -p 3311" --target-port 3311 --port 8911
+pnpm exec next start -p 3311
 ```
 
 Checks:
 
 ```bash
-pnpm check        # lint, typecheck, unit tests, production build, then the Playwright demo path on it
-PW_BASE_URL=https://pondpal.netlify.app pnpm test:e2e    # the same browser tests against the live site
+pnpm check        # lint, typecheck, unit tests, production build, then the Playwright suite on it
+PW_BASE_URL=<production URL> pnpm test:e2e    # the same browser tests against the live site
 ```
 
-Deploy: `netlify deploy --build --prod`. Migrations in `netlify/database/migrations` are applied on every deploy. `SESSION_SECRET` must be set on the site (`netlify env:set SESSION_SECRET <value> --secret --context production deploy-preview branch-deploy`).
+## Deploy (Vercel)
 
-On Windows keep `nodeLinker: hoisted` in `pnpm-workspace.yaml` and the webpack build; the Netlify adapter cannot copy the symlinks a Turbopack build creates.
+The repository is not connected to Vercel; pushing does not deploy. `SESSION_SECRET` is set on the Vercel project for production, preview and development, and the Neon integration sets `DATABASE_URL`.
+
+```bash
+npx vercel env pull .env.local --yes
+node --env-file=.env.local node_modules/drizzle-kit/bin.cjs migrate    # production migrations, from the laptop
+npx vercel deploy --prod
+```
