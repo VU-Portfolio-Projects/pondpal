@@ -19,7 +19,7 @@ import type { MetricValues, PondRow } from "@/lib/domain/types";
 import { boundsFrom, useLocalSession, useOnline, useSlots, type PondData } from "@/lib/offline/hooks";
 import { saveFeed, saveReading } from "@/lib/offline/save";
 import { requestSync } from "@/lib/offline/sync-client";
-import { useExtras } from "./extras";
+import { useSubLabel } from "./extras";
 import { BackIcon, CheckIcon, WarnIcon } from "./icons";
 import { OfflineLink } from "./offline-link";
 import { PondGate, useMetricFormat, usePondName } from "./pond-gate";
@@ -125,7 +125,7 @@ function ReadingForm({
   const format = useFormatter();
   const fmt = useMetricFormat();
   const session = useLocalSession();
-  const { englishMetricNames } = useExtras();
+  const subLabel = useSubLabel();
   const slots = useSlots(readings);
   const bounds = useMemo(() => boundsFrom(limits), [limits]);
 
@@ -249,8 +249,7 @@ function ReadingForm({
               <label htmlFor={`in-${m}`} className="min-w-0">
                 <span className="field-name block">{tm(`${m}.name`)}</span>
                 <span className="label-sub">
-                  {englishMetricNames ? `${englishMetricNames[m]}, ` : ""}
-                  {tm(`${m}.unit`)}
+                  {subLabel(m, tm(`${m}.name`), tm(`${m}.unit`))}
                 </span>
               </label>
               <Stepper

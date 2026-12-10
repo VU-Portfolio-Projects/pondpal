@@ -490,6 +490,25 @@ h3 {
   align-items: center;
   gap: 6px;
 }
+/* On a phone the name gets its own line and the stepper the full width:
+   Telugu names are long, and a wide number is easier to read at arm's length. */
+@media (max-width: 520px) {
+  .field {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .field .stepper {
+    gap: 8px;
+  }
+  .field .step-btn {
+    width: 60px;
+  }
+  .field .step-value {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+    font-size: 26px;
+  }
+}
 .step-btn {
   width: 52px;
   height: 52px;

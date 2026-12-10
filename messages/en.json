@@ -13,7 +13,7 @@
   },
   "metrics": {
     "do": { "name": "Dissolved oxygen", "short": "DO", "unit": "mg/L" },
-    "ph": { "name": "pH", "short": "pH", "unit": "water pH" },
+    "ph": { "name": "pH", "short": "pH", "unit": "scale of 0 to 14" },
     "salinity": { "name": "Salinity", "short": "Salt", "unit": "ppt" },
     "temp": { "name": "Water temperature", "short": "Temp", "unit": "°C" },
     "ammonia": { "name": "Ammonia", "short": "NH₃", "unit": "mg/L" }

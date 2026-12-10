@@ -37,7 +37,12 @@ export function SyncProvider({ active }: { active: boolean }) {
       if ((event.data as { type?: string } | null)?.type === "pp-synced") void run();
     };
 
+    // On the very first visit the service worker takes control a moment after
+    // the first sync. Save the pages then, not at the next sync.
+    const onController = () => void warmPages(locale);
+
     void run();
+    navigator.serviceWorker?.addEventListener("controllerchange", onController);
     window.addEventListener("online", onOnline);
     document.addEventListener("visibilitychange", onVisible);
     navigator.serviceWorker?.addEventListener("message", onMessage);
@@ -50,6 +55,7 @@ export function SyncProvider({ active }: { active: boolean }) {
       window.removeEventListener("online", onOnline);
       document.removeEventListener("visibilitychange", onVisible);
       navigator.serviceWorker?.removeEventListener("message", onMessage);
+      navigator.serviceWorker?.removeEventListener("controllerchange", onController);
       window.clearInterval(timer);
     };
   }, [active, locale]);

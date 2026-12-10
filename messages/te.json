@@ -12,8 +12,8 @@
     "loading": "తెరుచుకుంటోంది"
   },
   "metrics": {
-    "do": { "name": "ఆక్సిజన్", "short": "ఆక్సిజన్", "unit": "mg/L" },
-    "ph": { "name": "pH", "short": "pH", "unit": "నీటి pH" },
+    "do": { "name": "ఆక్సిజన్", "short": "DO", "unit": "mg/L" },
+    "ph": { "name": "pH", "short": "pH", "unit": "0 నుంచి 14 స్కేల్" },
     "salinity": { "name": "లవణీయత", "short": "ఉప్పు", "unit": "ppt" },
     "temp": { "name": "నీటి వేడి", "short": "వేడి", "unit": "°C" },
     "ammonia": { "name": "అమ్మోనియా", "short": "NH₃", "unit": "mg/L" }

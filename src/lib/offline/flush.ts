@@ -30,17 +30,16 @@ async function applyResponse(res: SyncResponse, batch: OutboxItem[]): Promise<vo
       await d.readings.delete(r.clientId);
       await d.feeds.delete(r.clientId);
     }
+    if (res.replace) {
+      // The farm's data was rebuilt (nightly demo reset), or this is the first
+      // download. Drop the downloaded copy; entries written on this phone and
+      // not yet confirmed stay. Everything else comes fresh from below.
+      await d.readings.where("clientId").noneOf(batch.map((b) => b.clientId)).and((r) => r.synced === 1).delete();
+      await d.feeds.where("clientId").noneOf(batch.map((b) => b.clientId)).and((f) => f.synced === 1).delete();
+    }
     for (const id of res.accepted) {
       await d.readings.update(id, { synced: 1 });
       await d.feeds.update(id, { synced: 1 });
-    }
-
-    if (res.replace) {
-      // The farm's data was rebuilt (nightly demo reset). Keep only what is
-      // still waiting in the outbox; everything else comes fresh from below.
-      const waiting = new Set(await d.outbox.toCollection().primaryKeys());
-      await d.readings.filter((r) => !waiting.has(r.clientId)).delete();
-      await d.feeds.filter((f) => !waiting.has(f.clientId)).delete();
     }
 
     await d.ponds.clear();

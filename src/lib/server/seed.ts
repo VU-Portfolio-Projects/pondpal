@@ -29,7 +29,7 @@ const PONDS: PondSeed[] = [
   { id: "pond-1", number: 1, areaAcres: 1.5, stockedDaysAgo: 84, seedCount: 180_000, feedFactor: 1.22, salinity: 14, doBase: 5.4 },
   { id: "pond-2", number: 2, areaAcres: 1.2, stockedDaysAgo: 71, seedCount: 150_000, feedFactor: 1.48, salinity: 16, doBase: 5.1 },
   { id: "pond-3", number: 3, areaAcres: 2.0, stockedDaysAgo: 62, seedCount: 240_000, feedFactor: 1.31, salinity: 12, doBase: 5.3 },
-  { id: "pond-4", number: 4, areaAcres: 1.0, stockedDaysAgo: 60, seedCount: 120_000, feedFactor: 1.27, salinity: 18, doBase: 5.6 },
+  { id: "pond-4", number: 4, areaAcres: 1.0, stockedDaysAgo: 64, seedCount: 120_000, feedFactor: 1.27, salinity: 18, doBase: 5.6 },
 ];
 
 /** Small seeded generator: the demo farm looks the same after every reset. */

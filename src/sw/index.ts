@@ -25,7 +25,7 @@ const NETWORK_TIMEOUT_MS = 4000;
 async function handleNavigation(request: Request): Promise<Response> {
   const url = new URL(request.url);
   const cache = await caches.open(PAGE_CACHE);
-  const cached = await cache.match(url.pathname);
+  const cached = await cache.match(url.pathname, { ignoreVary: true });
 
   // The phone itself says there is no connection: answer from the saved copy
   // straight away instead of waiting for a request that cannot succeed.
@@ -53,7 +53,7 @@ async function handleNavigation(request: Request): Promise<Response> {
   } catch {
     if (cached) return cached;
     const locale = url.pathname.split("/")[1] === "en" ? "en" : "te";
-    const fallback = await cache.match(`/${locale}/offline`);
+    const fallback = await cache.match(`/${locale}/offline`, { ignoreVary: true });
     if (fallback) return fallback;
     const words = locale === "en" ? en.offlinePage : te.offlinePage;
     return new Response(
@@ -96,10 +96,12 @@ const serwist = new Serwist({
 
 serwist.addEventListeners();
 
-// Saved pages point at the JavaScript files of the build that made them. When
-// a new build takes over, drop them; the app saves fresh copies the next time
-// it is opened with signal.
-self.addEventListener("activate", (event) => {
+// Saved pages point at the JavaScript files of the build that made them. A
+// new build installs a new service worker, and that is the moment to drop
+// them; the app saves fresh copies the next time it syncs. This runs at
+// install, before this worker controls any page, so it cannot race with a page
+// that is saving copies under this worker.
+self.addEventListener("install", (event) => {
   event.waitUntil(caches.delete(PAGE_CACHE));
 });
 

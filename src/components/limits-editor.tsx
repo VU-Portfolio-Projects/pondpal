@@ -7,7 +7,7 @@ import { METRICS, METRIC_SPECS, type Bounds, type Metric } from "@/lib/domain/me
 import type { LimitRow } from "@/lib/domain/types";
 import { useOnline } from "@/lib/offline/hooks";
 import { syncNow } from "@/lib/offline/sync-client";
-import { useExtras } from "./extras";
+import { useSubLabel } from "./extras";
 import { useMetricFormat } from "./pond-gate";
 
 type Draft = Record<Metric, { min: string; max: string }>;
@@ -47,7 +47,7 @@ export function LimitsEditor({
   const format = useFormatter();
   const fmt = useMetricFormat();
   const online = useOnline();
-  const { englishMetricNames } = useExtras();
+  const subLabel = useSubLabel();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState<Draft>(() => toDraft(bounds));
   const [status, setStatus] = useState<"idle" | "saving" | "saved" | "invalid" | "failed">("idle");
@@ -99,8 +99,7 @@ export function LimitsEditor({
                 <div className="min-w-0">
                   <b className="text-[17px]">{tm(`${m}.name`)}</b>
                   <span className="label-sub">
-                    {englishMetricNames ? `${englishMetricNames[m]}, ` : ""}
-                    {tm(`${m}.unit`)}
+                    {subLabel(m, tm(`${m}.name`), tm(`${m}.unit`))}
                   </span>
                 </div>
                 {!editing ? (

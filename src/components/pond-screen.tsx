@@ -9,7 +9,7 @@ import { METRICS, rangeState, type Metric } from "@/lib/domain/metrics";
 import { addDays, dayOfCulture, dayToDate, farmDay, farmInstant } from "@/lib/domain/time";
 import type { PondRow } from "@/lib/domain/types";
 import { boundsFrom, useLocalSession, useSlots, type PondData } from "@/lib/offline/hooks";
-import { useExtras } from "./extras";
+import { useSubLabel } from "./extras";
 import { FeedChart, type FeedBar } from "./feed-chart";
 import { Harvest } from "./harvest";
 import { BackIcon, WarnIcon } from "./icons";
@@ -37,7 +37,7 @@ function PondView({ data }: { data: PondData & { pond: PondRow } }) {
   const fmt = useMetricFormat();
   const pondName = usePondName();
   const session = useLocalSession();
-  const { englishMetricNames } = useExtras();
+  const subLabel = useSubLabel();
   const [metric, setMetric] = useState<Metric>("do");
   const [range, setRange] = useState<Range>(14);
   const [historyDays, setHistoryDays] = useState(7);
@@ -185,8 +185,7 @@ function PondView({ data }: { data: PondData & { pond: PondRow } }) {
           <div className="min-w-0">
             <b className="text-[19px]">{tm(`${metric}.name`)}</b>
             <span className="label-sub">
-              {englishMetricNames ? `${englishMetricNames[metric]}, ` : ""}
-              {tm(`${metric}.unit`)}
+              {subLabel(metric, tm(`${metric}.name`), tm(`${metric}.unit`))}
             </span>
           </div>
           {latestField ? (
@@ -344,9 +343,8 @@ function HistoryDay({
           <tr key={`${s.day}-${s.slot}`} data-testid={`history-${s.day}-${s.slot}`} data-pending={pending}>
             <th scope="row" style={{ whiteSpace: "normal", color: "var(--ink)", fontSize: 15 }}>
               {format.dateTime(dayToDate(s.day), "day")}
-              <span className="label-sub">
-                {tc(`slot.${s.slot}`)} · {s.values.do?.byName ?? s.values.ph?.byName ?? ""}
-              </span>
+              <span className="label-sub">{tc(`slot.${s.slot}`)}</span>
+              <span className="label-sub">{s.values.do?.byName ?? s.values.ph?.byName ?? ""}</span>
               {pending ? <span className="tag tag-wait mt-1">{ts("savedOnPhone")}</span> : null}
               {changes.map(({ metric, field }) => (
                 <span key={metric} className="label-sub" style={{ color: "var(--mud-ink)", fontWeight: 800 }} data-testid="changed-by">

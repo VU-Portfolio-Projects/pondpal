@@ -85,9 +85,29 @@ export async function requestSync(): Promise<void> {
  * page cache while there is signal, so each one opens in airplane mode even if
  * it was never visited.
  */
+let warming = false;
+let warmAgain = false;
+
 export async function warmPages(locale: string): Promise<void> {
   if (process.env.NODE_ENV !== "production") return;
   if (!("caches" in window) || !navigator.serviceWorker?.controller) return;
+  if (warming) {
+    // A sync may have brought new ponds while the first pass was running.
+    warmAgain = true;
+    return;
+  }
+  warming = true;
+  try {
+    do {
+      warmAgain = false;
+      await warm(locale);
+    } while (warmAgain);
+  } finally {
+    warming = false;
+  }
+}
+
+async function warm(locale: string): Promise<void> {
   const ponds = await localDb().ponds.toArray();
   const paths = [
     `/${locale}/offline`,
@@ -97,7 +117,7 @@ export async function warmPages(locale: string): Promise<void> {
   const cache = await caches.open(PAGE_CACHE);
   for (const path of paths) {
     try {
-      if (await cache.match(path)) continue;
+      if (await cache.match(path, { ignoreVary: true })) continue;
       const response = await fetch(path, { credentials: "same-origin" });
       if (response.ok && !response.redirected) await cache.put(path, response);
     } catch {

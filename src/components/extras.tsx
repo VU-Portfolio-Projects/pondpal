@@ -17,3 +17,12 @@ export function ExtrasProvider({ value, children }: { value: Extras; children: R
 }
 
 export const useExtras = () => useContext(ExtrasContext);
+
+/** "Dissolved oxygen, mg/L" under a Telugu label; just the unit in English. */
+export function useSubLabel() {
+  const { englishMetricNames } = useExtras();
+  return (metric: Metric, localName: string, unit: string) => {
+    const english = englishMetricNames?.[metric];
+    return english && english !== localName ? `${english}, ${unit}` : unit;
+  };
+}
