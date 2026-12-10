@@ -23,13 +23,13 @@ export function SyncChip() {
     return <span className="chip chip-idle" aria-hidden="true">…</span>;
   }
 
-  const syncing = phase === "syncing" && online;
+  // "Syncing" is shown only while entries are actually leaving the phone. A
+  // quiet download on page open keeps saying "All synced", which is true.
+  const syncing = phase === "syncing" && online && waiting > 0;
   const kind = syncing ? "syncing" : waiting > 0 ? "waiting" : "synced";
   const label =
     kind === "syncing"
-      ? waiting > 0
-        ? t("syncingCount", { count: waiting })
-        : t("syncing")
+      ? t("syncingCount", { count: waiting })
       : kind === "waiting"
         ? t("waiting", { count: waiting })
         : t("allSynced");

@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { useRef, useState } from "react";
-import { signOut } from "@/app/actions";
+import { restartDemo, signOut } from "@/app/actions";
 import { wipeLocal } from "@/lib/offline/db";
 import { useLocalSession, useOnline, useWaitingCount } from "@/lib/offline/hooks";
 import { clearPageCache, syncNow } from "@/lib/offline/sync-client";
@@ -24,6 +24,21 @@ export function AppBar() {
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
+
+  async function startOver() {
+    setBusy(true);
+    setFailed(false);
+    try {
+      const result = await restartDemo();
+      if (!result.ok) throw new Error("reset failed");
+      await syncNow();
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+      window.location.assign(`/${locale}/ponds`);
+    } catch {
+      setFailed(true);
+      setBusy(false);
+    }
+  }
 
   async function reallySignOut() {
     setBusy(true);
@@ -135,6 +150,15 @@ export function AppBar() {
               <p className="notice m-0" role="status">
                 {tSync("waitingLong", { count: waiting })}
               </p>
+            ) : null}
+
+            {session?.me?.farmId === "demo-farm" ? (
+              <button type="button" className="btn btn-mud btn-block" data-testid="restart-demo" disabled={busy || !online} onClick={() => void startOver()}>
+                <span>
+                  {t("restartDemo")}
+                  <span className="btn-sub">{online ? t("restartDemoSub") : t("signOutNeedsSignal")}</span>
+                </span>
+              </button>
             ) : null}
 
             <button type="button" className="btn btn-block" data-testid="signout" disabled={busy || !online} onClick={askSignOut}>

@@ -3,8 +3,8 @@ import { env } from "./env";
 
 /**
  * The session is a small JSON payload plus an HMAC-SHA256 signature, kept in
- * an http-only cookie. Web Crypto only, so the same code runs in the proxy,
- * in Server Actions and in the sync route.
+ * an http-only cookie. Web Crypto only, so the same code runs in Server
+ * Actions, Server Components and the sync route, on Node or an edge runtime.
  */
 export const SESSION_COOKIE = "pp_session";
 export const SESSION_MAX_AGE_S = 60 * 60 * 24 * 14;

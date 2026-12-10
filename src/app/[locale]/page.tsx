@@ -79,7 +79,7 @@ export default function LandingPage() {
 
         <section aria-labelledby="demo" className="card" style={{ background: "var(--tint)" }}>
           <h2 id="demo" className="text-[24px] mb-3">{t("demoTitle")}</h2>
-          <ol className="m-0 pl-6 flex flex-col gap-2 font-semibold">
+          <ol className="m-0 pl-7 flex flex-col gap-2 font-semibold list-decimal">
             {steps.map((s) => (
               <li key={s}>{t(`steps.${s}`)}</li>
             ))}

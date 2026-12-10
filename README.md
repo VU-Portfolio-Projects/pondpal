@@ -45,7 +45,7 @@ PondPal is built around that moment at the bund: wet hands, bright sun, no signa
 
 **A real service worker, built with Serwist.** The production build uses webpack (`next build --webpack`), which is what Serwist's Next plugin needs. The worker (`src/sw/index.ts`) precaches the build's static files, answers page requests network-first with a 4-second fallback to the saved copy, and never caches `/api`. After each sync the app saves the pond list, every pond page and every log form into the page cache, so a cold start in airplane mode works even for a pond that was never opened.
 
-**Netlify Database (Postgres) with Drizzle.** One database attached to the site, migrations applied on deploy, no separate account. Sign-in is a signed, http-only cookie (HMAC-SHA256 with Web Crypto), checked in `proxy.ts`.
+**Netlify Database (Postgres) with Drizzle.** One database attached to the site, migrations applied on deploy, no separate account. Sign-in is a signed, http-only cookie (HMAC-SHA256 with Web Crypto), checked where data is read: the overview's Server Component, every Server Action and `/api/sync`. There is no `proxy.ts`: the pond pages are static frames with no farm data in them, so there is nothing for a proxy to guard.
 
 **Hand-written SVG charts.** A trend chart here is one line, a shaded band and a dashed limit. A chart library would be heavier than the feature, and harder to make keyboard-reachable and exact about the band.
 
@@ -135,7 +135,7 @@ netlify dev --framework "#custom" --command "pnpm exec next start -p 3311" --tar
 Checks:
 
 ```bash
-pnpm check        # lint, typecheck, unit tests, then the Playwright demo path on a local production run
+pnpm check        # lint, typecheck, unit tests, production build, then the Playwright demo path on it
 PW_BASE_URL=https://pondpal.netlify.app pnpm test:e2e    # the same browser tests against the live site
 ```
 

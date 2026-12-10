@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { useEffect } from "react";
 import { useOnline, useWaitingCount } from "@/lib/offline/hooks";
 
-export default function ErrorPage({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+export default function ErrorPage({ error, retry }: { error: Error & { digest?: string }; retry: () => void }) {
   const t = useTranslations("errorPage");
   const online = useOnline();
   const waiting = useWaitingCount() ?? 0;
@@ -20,7 +20,7 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
       <p className="m-0 font-semibold soft">{online ? t("body") : t("bodyOffline")}</p>
       <p className="notice notice-ok m-0">{waiting > 0 ? t("safeCount", { count: waiting }) : t("safe")}</p>
       <div className="flex gap-3 flex-wrap">
-        <button type="button" className="btn btn-primary" onClick={reset}>
+        <button type="button" className="btn btn-primary" onClick={() => retry()}>
           {t("retry")}
         </button>
         <button

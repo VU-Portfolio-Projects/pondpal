@@ -28,6 +28,12 @@ const nextConfig: NextConfig = {
     // under [locale], so there is no layout to fall back on).
     globalNotFound: true,
   },
+  // No proxy.ts on purpose: the Netlify adapter could not package a Node
+  // proxy from the webpack build on Windows. The one redirect the app needs is
+  // static, and the session is checked where the data is read.
+  async redirects() {
+    return [{ source: "/", destination: "/te", permanent: false }];
+  },
   async headers() {
     return [
       {

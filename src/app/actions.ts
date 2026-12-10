@@ -14,7 +14,7 @@ import { METRICS, METRIC_SPECS } from "@/lib/domain/metrics";
 import { farmDay } from "@/lib/domain/time";
 import { getSession } from "@/lib/server/auth";
 import { db, schema } from "@/lib/server/db";
-import { DEMO_FARM_ID, DEMO_USERS, ensureDemoFresh } from "@/lib/server/seed";
+import { DEMO_FARM_ID, DEMO_USERS, ensureDemoFresh, resetDemo } from "@/lib/server/seed";
 import { sealSession, SESSION_COOKIE, SESSION_MAX_AGE_S } from "@/lib/session";
 
 export type ActionResult =
@@ -48,6 +48,22 @@ export async function demoSignIn(formData: FormData): Promise<void> {
 export async function signOut(): Promise<ActionResult> {
   const store = await cookies();
   store.delete(SESSION_COOKIE);
+  return { ok: true };
+}
+
+/**
+ * Puts the shared demo farm back to its starting state. Any demo visitor may
+ * do this: the farm is sample data, and the same reset runs every night.
+ * At most once a minute, so a stuck finger cannot hammer the database.
+ */
+export async function restartDemo(): Promise<ActionResult> {
+  const session = await getSession();
+  if (!session) return { ok: false, error: "signed_out" };
+  if (session.farmId !== DEMO_FARM_ID) return { ok: false, error: "not_allowed" };
+  const [farm] = await db().select({ epoch: schema.farms.seedEpoch }).from(schema.farms).where(eq(schema.farms.id, DEMO_FARM_ID));
+  const lastReset = parseInt(farm?.epoch.split("-").pop() ?? "", 36);
+  if (Number.isFinite(lastReset) && Date.now() - lastReset < 60_000) return { ok: true };
+  await resetDemo();
   return { ok: true };
 }
 

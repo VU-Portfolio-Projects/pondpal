@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { getFormatter, getTranslations } from "next-intl/server";
+import { redirect } from "next/navigation";
+import { locale as rootLocale } from "next/root-params";
 import { Suspense } from "react";
 import { AddPond } from "@/components/add-pond";
 import { AppBar } from "@/components/app-bar";
@@ -60,17 +62,9 @@ async function OverviewSkeleton() {
 async function Overview() {
   const session = await getSession();
   const t = await getTranslations("ponds");
-  if (!session) {
-    return (
-      <div className="card flex flex-col gap-3">
-        <h1 className="text-[24px]">{t("signedOutTitle")}</h1>
-        <p className="m-0 soft font-semibold">{t("signedOutBody")}</p>
-        <OfflineLink href="/" className="btn btn-primary self-start">
-          {t("signedOutAction")}
-        </OfflineLink>
-      </div>
-    );
-  }
+  // The session is checked here, where the farm's data is read. Without one
+  // the visitor goes back to the start page.
+  if (!session) redirect(`/${await rootLocale()}?signin=1`);
 
   const now = new Date();
   const [farm, ponds] = await Promise.all([getFarm(session.farmId), listPonds(session.farmId)]);

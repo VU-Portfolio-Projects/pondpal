@@ -7,7 +7,7 @@ import te from "../../messages/te.json";
  * Last resort: the root layout itself failed, so there is no language context.
  * Both languages are shown, Telugu first.
  */
-export default function GlobalError({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
+export default function GlobalError({ retry }: { error: Error & { digest?: string }; retry: () => void }) {
   return (
     <html lang="te">
       <body style={{ margin: 0, padding: 24, fontFamily: "system-ui, sans-serif", background: "#ffffff", color: "#06181b" }}>
@@ -18,7 +18,7 @@ export default function GlobalError({ reset }: { error: Error & { digest?: strin
           <p lang="en" style={{ margin: 0, fontWeight: 600 }}>{en.errorPage.safe}</p>
           <button
             type="button"
-            onClick={reset}
+            onClick={() => retry()}
             style={{ minHeight: 56, borderRadius: 14, border: "2px solid #0a6b74", background: "#0a6b74", color: "#ffffff", fontWeight: 800, fontSize: 18, cursor: "pointer" }}
           >
             {te.errorPage.retry} / {en.errorPage.retry}

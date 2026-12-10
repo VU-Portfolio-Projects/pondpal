@@ -4,23 +4,47 @@
     "title": "PondPal: the shrimp pond log that works with no signal",
     "description": "Log oxygen, pH, salinity and feed at the pond with no signal. PondPal saves on the phone, syncs when the network returns, and draws each reading against the limits your farm set."
   },
-  "language": { "self": "English" },
+  "language": {
+    "self": "English"
+  },
   "common": {
     "pondNumbered": "Pond {n}",
     "dayOfCulture": "Day {doc}",
-    "slot": { "am": "morning", "pm": "evening" },
+    "slot": {
+      "am": "morning",
+      "pm": "evening"
+    },
     "loading": "Loading"
   },
   "metrics": {
-    "do": { "name": "Dissolved oxygen", "short": "DO", "unit": "mg/L" },
-    "ph": { "name": "pH", "short": "pH", "unit": "scale of 0 to 14" },
-    "salinity": { "name": "Salinity", "short": "Salt", "unit": "ppt" },
-    "temp": { "name": "Water temperature", "short": "Temp", "unit": "°C" },
-    "ammonia": { "name": "Ammonia", "short": "NH₃", "unit": "mg/L" }
+    "do": {
+      "name": "Dissolved oxygen",
+      "short": "DO",
+      "unit": "mg/L"
+    },
+    "ph": {
+      "name": "pH",
+      "short": "pH",
+      "unit": "scale of 0 to 14"
+    },
+    "salinity": {
+      "name": "Salinity",
+      "short": "Salt",
+      "unit": "ppt"
+    },
+    "temp": {
+      "name": "Water temperature",
+      "short": "Temp",
+      "unit": "°C"
+    },
+    "ammonia": {
+      "name": "Ammonia",
+      "short": "NH₃",
+      "unit": "mg/L"
+    }
   },
   "sync": {
     "waiting": "Saved on phone · {count} waiting",
-    "syncing": "Syncing",
     "syncingCount": "Syncing {count}",
     "allSynced": "All synced",
     "noSignal": "No signal. Entries stay on this phone and go out when the network is back.",
@@ -38,11 +62,16 @@
     "open": "Menu",
     "close": "Close menu",
     "language": "Language",
-    "role": { "owner": "Farm owner", "technician": "Pond technician" },
+    "role": {
+      "owner": "Farm owner",
+      "technician": "Pond technician"
+    },
+    "restartDemo": "Start the demo farm over",
+    "restartDemoSub": "Back to 4 ponds and 60 days of sample readings",
     "signOut": "Sign out",
     "signingOut": "Signing out",
     "signOutNeedsSignal": "Needs signal",
-    "signOutFailed": "Could not sign out. Check the signal and try again.",
+    "signOutFailed": "That did not work. Check the signal and try again.",
     "unsentTitle": "{count, plural, one {# entry has} other {# entries have}} not been sent",
     "unsentBody": "{count, plural, one {It is} other {They are}} saved only on this phone. Signing out clears this phone, and {count, plural, one {that entry} other {those entries}} will be lost.",
     "syncFirst": "Send them now",
@@ -56,19 +85,38 @@
     "lead": "Log oxygen, pH, salinity and feed at the bund in under 20 seconds. Every entry is saved on the phone at once and sent when the network comes back. Each reading is drawn against the limits your farm set.",
     "tryDemo": "Try the demo",
     "tryDemoBody": "No signup. A sample farm with 4 ponds and 60 days of readings opens in one tap.",
-    "as": { "technician": "Enter as pond technician", "owner": "Enter as farm owner" },
-    "asSub": { "technician": "Ravi logs readings and feed", "owner": "Srinivasa Rao sees all ponds, sets limits" },
+    "as": {
+      "technician": "Enter as pond technician",
+      "owner": "Enter as farm owner"
+    },
+    "asSub": {
+      "technician": "Ravi logs readings and feed",
+      "owner": "Srinivasa Rao sees all ponds, sets limits"
+    },
     "opening": "Opening the farm",
     "signInFirst": "Enter the demo first to open the farm.",
     "offline": "No signal. Entering the demo needs the network once. After that the farm opens without it.",
     "unsent": "{count, plural, one {# entry} other {# entries}} on this phone have not been sent. Enter the demo to send them.",
     "continueAs": "Continue as {name}",
-    "preview": { "pond": "Pond 3, day 63, morning", "chip": "Saved on phone · 1 waiting", "save": "Save reading" },
+    "preview": {
+      "pond": "Pond 3, day 63, morning",
+      "chip": "Saved on phone · 1 waiting",
+      "save": "Save reading"
+    },
     "whyTitle": "Built for the bund, not the office",
     "points": {
-      "offline": { "title": "Saves with no signal", "body": "Entries go to the phone first, so saving never waits. The chip at the top always says what is still on the phone and what has reached the farm's record." },
-      "fast": { "title": "Big buttons, no keyboard", "body": "Plus and minus buttons you can hit with wet fingers. Values start from the last reading, so you only tap what changed. A value outside your limit turns red before you save." },
-      "trend": { "title": "Trends against your limits", "body": "Every reading becomes a point on a chart, with your safe range shaded behind the line. The owner sees every pond, its feed total and estimated FCR from town." }
+      "offline": {
+        "title": "Saves with no signal",
+        "body": "Entries go to the phone first, so saving never waits. The chip at the top always says what is still on the phone and what has reached the farm's record."
+      },
+      "fast": {
+        "title": "Big buttons, no keyboard",
+        "body": "Plus and minus buttons you can hit with wet fingers. Values start from the last reading, so you only tap what changed. A value outside your limit turns red before you save."
+      },
+      "trend": {
+        "title": "Trends against your limits",
+        "body": "Every reading becomes a point on a chart, with your safe range shaded behind the line. The owner sees every pond, its feed total and estimated FCR from town."
+      }
     },
     "demoTitle": "The 60-second demo",
     "steps": {
@@ -85,10 +133,11 @@
     "loading": "Loading ponds",
     "titleOwner": "All ponds today",
     "titleTech": "Hello {name}. Your ponds",
-    "signedOutTitle": "You are signed out",
-    "signedOutBody": "Enter the demo again to open the farm.",
-    "signedOutAction": "Go to the start page",
-    "totals": { "feedToday": "Feed today", "feedCrop": "Feed this crop", "alerts": "Outside your limits" },
+    "totals": {
+      "feedToday": "Feed today",
+      "feedCrop": "Feed this crop",
+      "alerts": "Outside your limits"
+    },
     "kg": "{value} kg",
     "emptyTitle": "No ponds yet",
     "emptyOwner": "Add your first pond with its area, stocking date and seed count.",
@@ -116,8 +165,14 @@
     "offlineCopy": "No signal. This list is the copy from {time}. Your new entries are safe on this phone and are shown on each pond's own page."
   },
   "alerts": {
-    "low": { "title": "{metric} below your limit.", "body": "{value} {unit} on {when}, under the {limit} you set." },
-    "high": { "title": "{metric} above your limit.", "body": "{value} {unit} on {when}, over the {limit} you set." }
+    "low": {
+      "title": "{metric} below your limit.",
+      "body": "{value} {unit} on {when}, under the {limit} you set."
+    },
+    "high": {
+      "title": "{metric} above your limit.",
+      "body": "{value} {unit} on {when}, over the {limit} you set."
+    }
   },
   "pond": {
     "metaTitle": "Pond trends",
@@ -154,7 +209,7 @@
     "when": "When",
     "showMore": "Show older days",
     "changedBy": "* {metric} changed by {name}, {time}",
-    "feedLine": "Feed: {meals, plural, one {# meal} other {# meals}}, {kg} kg · {empty} trays empty",
+    "feedLine": "Feed: {meals, plural, one {# meal} other {# meals}}, {kg} kg · empty trays: {empty}",
     "notOnPhoneTitle": "This pond is not on the phone yet",
     "notOnPhoneBody": "There is no signal, and this phone has not downloaded the farm. Open PondPal once with signal and every pond will be here, with or without the network.",
     "downloadFailedTitle": "Could not load the farm",
@@ -249,7 +304,11 @@
     "feedWord": "feed",
     "trayQuestion": "Check tray",
     "trayHint": "What was left on the tray from the meal before?",
-    "tray": { "empty": "Empty", "some": "A little left", "lots": "A lot left" },
+    "tray": {
+      "empty": "Empty",
+      "some": "A little left",
+      "lots": "A lot left"
+    },
     "saveFeed": "Save feed",
     "pickTray": "Choose the check tray result",
     "archivedTitle": "{pond} is harvested",

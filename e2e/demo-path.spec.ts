@@ -180,3 +180,21 @@ test("signed-out visitors are sent to the start page", async ({ page }) => {
   await page.waitForURL("**/te?signin=1");
   await expect(page.getByTestId("demo-technician")).toBeVisible();
 });
+
+test("the demo farm can be started over, which also cleans up after these tests", async ({ page }) => {
+  await signIn(page, "technician");
+  // The reset is limited to once a minute; wait out an earlier one if needed.
+  await expect
+    .poll(
+      async () => {
+        await page.goto("/te/ponds");
+        await seen(page, "menu-button").click();
+        await seen(page, "restart-demo").click();
+        await page.waitForURL("**/te/ponds");
+        await expect(seen(page, "pond-card-pond-3")).toBeVisible();
+        return seen(page, "pond-card-pond-3").getByTestId("pond-alert").textContent();
+      },
+      { timeout: 110_000, intervals: [15_000] },
+    )
+    .toContain("3.9");
+});
