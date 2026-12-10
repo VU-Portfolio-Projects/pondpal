@@ -2,7 +2,7 @@
 
 A shrimp pond log for technicians and farm owners around Nellore: readings and feed are saved on the phone with no signal, synced when the network returns, and charted against the limits the farm set. Telugu first.
 
-**Live demo:** on Vercel, link added with the first production deploy.
+**Live demo:** https://pondpal-farm.vercel.app
 
 No signup and no password. On the start page press **Try the demo** and enter as the pond technician (Ravi) or the farm owner (Srinivasa Rao). The demo farm has 4 ponds and 60 days of readings, and is rebuilt every night.
 
@@ -141,7 +141,7 @@ Checks:
 
 ```bash
 pnpm check        # lint, typecheck, unit tests, production build, then the Playwright suite on it
-PW_BASE_URL=<production URL> pnpm test:e2e    # the same browser tests against the live site
+PW_BASE_URL=https://pondpal-farm.vercel.app pnpm test:e2e    # the same browser tests against the live site
 ```
 
 ## Deploy (Vercel)
