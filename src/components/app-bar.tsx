@@ -1,7 +1,7 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
 import { restartDemo, signOut } from "@/app/actions";
 import { wipeLocal } from "@/lib/offline/db";
 import { useLocalSession, useOnline, useWaitingCount } from "@/lib/offline/hooks";
@@ -21,9 +21,69 @@ export function AppBar() {
   const waiting = useWaitingCount() ?? 0;
   const online = useOnline();
   const dialog = useRef<HTMLDialogElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
+  const bar = useRef<HTMLElement>(null);
+  const [open, setOpen] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
+
+  /**
+   * Anchors the panel to the menu button: its right edge on the button's right
+   * edge and its top just under the app bar. CSS decides between the dropdown
+   * (wide screens) and the full-width sheet (phones) from these two numbers.
+   */
+  const place = useCallback(() => {
+    const panel = dialog.current;
+    const btn = button.current;
+    const header = bar.current;
+    if (!panel || !btn || !header) return;
+    const viewport = document.documentElement.clientWidth;
+    panel.style.setProperty("--menu-top", `${Math.round(header.getBoundingClientRect().bottom)}px`);
+    panel.style.setProperty("--menu-right", `${Math.max(0, Math.round(viewport - btn.getBoundingClientRect().right))}px`);
+  }, []);
+
+  function openMenu() {
+    setConfirming(false);
+    place();
+    dialog.current?.showModal();
+    setOpen(true);
+  }
+
+  function closeMenu() {
+    dialog.current?.close();
+  }
+
+  useEffect(() => {
+    if (!open) return;
+    window.addEventListener("resize", place);
+    return () => window.removeEventListener("resize", place);
+  }, [open, place]);
+
+  // Next.js keeps a route mounted but hidden after a soft navigation; a modal
+  // left open there would make the next page inert. Close it when this bar's
+  // effects are torn down.
+  useEffect(() => {
+    const panel = dialog.current;
+    return () => {
+      if (panel?.open) panel.close();
+    };
+  }, []);
+
+  /** A click on the backdrop (outside the panel's box) or on a link closes it. */
+  function onPanelClick(event: MouseEvent<HTMLDialogElement>) {
+    const panel = dialog.current;
+    if (!panel) return;
+    if ((event.target as Element).closest("a[href]")) {
+      closeMenu();
+      return;
+    }
+    if (event.target !== panel) return;
+    const r = panel.getBoundingClientRect();
+    const inside = event.clientX >= r.left && event.clientX <= r.right && event.clientY >= r.top && event.clientY <= r.bottom;
+    // Keyboard "clicks" report 0,0; only real pointer clicks outside close it.
+    if (!inside && (event.clientX !== 0 || event.clientY !== 0)) closeMenu();
+  }
 
   async function startOver() {
     setBusy(true);
@@ -64,7 +124,7 @@ export function AppBar() {
   }
 
   return (
-    <header className="bar">
+    <header className="bar" ref={bar}>
       <a className="skip" href="#main">
         {t("skip")}
       </a>
@@ -78,14 +138,14 @@ export function AppBar() {
         <SyncChip />
         <button
           type="button"
+          ref={button}
           className="icon-btn"
           aria-label={t("open")}
           aria-haspopup="dialog"
+          aria-expanded={open}
+          aria-controls="app-menu"
           data-testid="menu-button"
-          onClick={() => {
-            setConfirming(false);
-            dialog.current?.showModal();
-          }}
+          onClick={() => (open ? closeMenu() : openMenu())}
         >
           <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
@@ -93,7 +153,18 @@ export function AppBar() {
         </button>
       </div>
 
-      <dialog ref={dialog} className="sheet" aria-labelledby="menu-title">
+      <dialog
+        ref={dialog}
+        id="app-menu"
+        className="menu-panel"
+        aria-labelledby="menu-title"
+        data-testid="menu-panel"
+        onClick={onPanelClick}
+        onClose={() => {
+          setOpen(false);
+          button.current?.focus();
+        }}
+      >
         {confirming ? (
           <div className="flex flex-col gap-4" data-testid="signout-warning">
             <h2 id="menu-title" className="text-[22px]">
@@ -114,7 +185,7 @@ export function AppBar() {
                 {!online ? <span className="btn-sub">{tSync("noSignal")}</span> : null}
               </span>
             </button>
-            <button type="button" className="btn btn-block" onClick={() => dialog.current?.close()}>
+            <button type="button" className="btn btn-block" onClick={closeMenu}>
               {t("staySignedIn")}
             </button>
             <button type="button" className="btn btn-danger btn-block" disabled={busy || !online} onClick={() => void reallySignOut()}>
@@ -134,7 +205,7 @@ export function AppBar() {
                   </p>
                 ) : null}
               </div>
-              <button type="button" className="icon-btn" style={{ borderColor: "var(--line)" }} aria-label={t("close")} onClick={() => dialog.current?.close()}>
+              <button type="button" className="icon-btn" style={{ borderColor: "var(--line)" }} aria-label={t("close")} onClick={closeMenu}>
                 <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
                 </svg>

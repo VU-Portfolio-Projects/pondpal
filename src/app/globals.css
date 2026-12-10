@@ -678,9 +678,74 @@ dialog.sheet {
   width: min(440px, calc(100vw - 24px));
   max-height: calc(100dvh - 24px);
   overflow: auto;
+  /* Tailwind's preflight sets margin: 0 on everything, which undoes the
+     browser's centring of a modal dialog and pins it to the top-left. */
+  margin: auto;
 }
 dialog.sheet::backdrop {
   background: rgb(4 20 22 / 0.72);
+}
+
+/* ---------- app menu ----------
+   Anchored to the menu button. app-bar.tsx sets --menu-top (the bottom of the
+   app bar) and --menu-right (space right of the button) when it opens. */
+dialog.menu-panel {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  border: 2px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+dialog.menu-panel[open] {
+  animation: menu-in 0.16s ease-out;
+}
+dialog.menu-panel::backdrop {
+  background: rgb(4 20 22 / 0.45);
+}
+@keyframes menu-in {
+  from {
+    transform: translateY(-6px);
+    opacity: 0;
+  }
+}
+
+/* Phones: a full-width sheet hanging from the bottom of the app bar, so the
+   sync chip and the menu button stay in sight above it. */
+@media (max-width: 639.98px) {
+  dialog.menu-panel {
+    top: var(--menu-top, 64px);
+    left: 0;
+    right: 0;
+    width: 100%;
+    max-width: 100%;
+    max-height: calc(100dvh - var(--menu-top, 64px));
+    border-width: 0 0 2px;
+    border-radius: 0 0 18px 18px;
+    padding: 18px max(16px, env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom))
+      max(16px, env(safe-area-inset-left));
+  }
+  /* The page behind does not scroll while the sheet is open. */
+  html:has(dialog.menu-panel[open]) {
+    overflow: hidden;
+  }
+}
+
+/* Wide screens: a dropdown under the button, right edges aligned. */
+@media (min-width: 640px) {
+  dialog.menu-panel {
+    top: calc(var(--menu-top, 64px) + 8px);
+    right: max(8px, var(--menu-right, 16px));
+    left: auto;
+    width: min(320px, calc(100vw - 16px));
+    max-width: none;
+    max-height: calc(100dvh - var(--menu-top, 64px) - 16px);
+    border-radius: 16px;
+    padding: 18px;
+    box-shadow: 0 12px 32px rgb(4 20 22 / 0.28);
+  }
 }
 
 .pop {
