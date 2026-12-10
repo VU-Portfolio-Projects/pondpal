@@ -39,3 +39,15 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Local Netlify folder
+.netlify
+
+# generated service worker
+/public/sw.js
+/public/sw.js.map
+/public/swe-worker*
+
+# tests
+/test-results/
+/playwright-report/
