@@ -14,7 +14,7 @@ import { METRICS, METRIC_SPECS } from "@/lib/domain/metrics";
 import { farmDay } from "@/lib/domain/time";
 import { getSession } from "@/lib/server/auth";
 import { db, schema } from "@/lib/server/db";
-import { DEMO_FARM_ID, DEMO_USERS, ensureDemoFresh, resetDemo } from "@/lib/server/seed";
+import { DEMO_FARM_ID, DEMO_USERS, ensureDemoFresh, resetDemoUnlessRecent } from "@/lib/server/seed";
 import { sealSession, SESSION_COOKIE, SESSION_MAX_AGE_S } from "@/lib/session";
 
 export type ActionResult =
@@ -60,10 +60,7 @@ export async function restartDemo(): Promise<ActionResult> {
   const session = await getSession();
   if (!session) return { ok: false, error: "signed_out" };
   if (session.farmId !== DEMO_FARM_ID) return { ok: false, error: "not_allowed" };
-  const [farm] = await db().select({ epoch: schema.farms.seedEpoch }).from(schema.farms).where(eq(schema.farms.id, DEMO_FARM_ID));
-  const lastReset = parseInt(farm?.epoch.split("-").pop() ?? "", 36);
-  if (Number.isFinite(lastReset) && Date.now() - lastReset < 60_000) return { ok: true };
-  await resetDemo();
+  await resetDemoUnlessRecent();
   return { ok: true };
 }
 

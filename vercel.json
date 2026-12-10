@@ -1,0 +1,17 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": ["sin1"],
+  "buildCommand": "pnpm build",
+  "functions": {
+    "src/app/api/reset-demo/route.ts": {
+      "experimentalTriggers": [{ "type": "schedule/v1beta" }]
+    }
+  },
+  "schedules": {
+    "reset-demo": {
+      "schedule": "5 0 * * *",
+      "timezone": "Asia/Kolkata",
+      "function": "api/reset-demo"
+    }
+  }
+}

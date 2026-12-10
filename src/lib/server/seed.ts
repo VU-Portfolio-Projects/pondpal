@@ -168,8 +168,8 @@ function chunk<T>(rows: T[], size: number): T[][] {
 
 /**
  * Puts the demo farm back to its starting state: 4 ponds, 60 days of readings
- * ending now. Runs nightly from a scheduled function, and on demo sign-in if
- * the data is from an earlier day.
+ * ending now. Runs nightly from a Vercel schedule, on the first demo sign-in of
+ * the day, and from the menu's "start over" action.
  */
 export async function resetDemo(now = new Date()): Promise<{ epoch: string; readings: number; feeds: number }> {
   const data = buildDemoData(now);
@@ -221,6 +221,22 @@ export async function resetDemo(now = new Date()): Promise<{ epoch: string; read
   });
 
   return { epoch, readings: data.readings.length, feeds: data.feeds.length };
+}
+
+/**
+ * Resets the demo farm unless it was reset in the last minute. Used by the
+ * menu action and the nightly schedule, so a stuck finger, a repeated
+ * schedule delivery or two runs overlapping cannot hammer the database.
+ */
+export async function resetDemoUnlessRecent(now = new Date()): Promise<boolean> {
+  const [farm] = await db()
+    .select({ epoch: schema.farms.seedEpoch })
+    .from(schema.farms)
+    .where(eq(schema.farms.id, DEMO_FARM_ID));
+  const lastReset = parseInt(farm?.epoch.split("-").pop() ?? "", 36);
+  if (Number.isFinite(lastReset) && now.getTime() - lastReset < 60_000) return false;
+  await resetDemo(now);
+  return true;
 }
 
 /** Rebuilds the demo farm if it has never been built or is from an earlier day. */
